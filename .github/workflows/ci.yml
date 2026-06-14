@@ -6,6 +6,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Least privilege: CI only needs to read the repo. (release.yml asks for write.)
+permissions:
+  contents: read
+
 jobs:
   # Build both .debs from the vendored sources (proves the packaging pipeline).
   build-debs:
@@ -17,13 +21,15 @@ jobs:
           apt-get update
           apt-get install -y git build-essential autoconf automake libtool \
                              pkg-config cmake libpcsclite-dev fakeroot
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+        with:
+          persist-credentials: false
       - name: Build packages
         run: ./build.sh
       - name: Lint the .debs
         run: |
           for d in dist/*.deb; do echo "== $d =="; dpkg-deb -I "$d"; dpkg-deb -c "$d"; done
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         with:
           name: debs
           path: dist/*.deb
@@ -48,7 +54,9 @@ jobs:
           apt-get update
           apt-get install -y git build-essential
           apt-get install -y linux-headers-amd64 || apt-get install -y linux-headers-generic || true
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+        with:
+          persist-credentials: false
       - name: Build pn5xx_i2c.ko against installed headers
         run: |
           set -e
