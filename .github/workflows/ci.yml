@@ -17,13 +17,13 @@ jobs:
           apt-get update
           apt-get install -y git build-essential autoconf automake libtool \
                              pkg-config cmake libpcsclite-dev fakeroot
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build packages
         run: ./build.sh
       - name: Lint the .debs
         run: |
           for d in dist/*.deb; do echo "== $d =="; dpkg-deb -I "$d"; dpkg-deb -c "$d"; done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: debs
           path: dist/*.deb
@@ -48,7 +48,7 @@ jobs:
           apt-get update
           apt-get install -y git build-essential
           apt-get install -y linux-headers-amd64 || apt-get install -y linux-headers-generic || true
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build pn5xx_i2c.ko against installed headers
         run: |
           set -e
