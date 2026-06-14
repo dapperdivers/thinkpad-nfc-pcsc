@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+NAME=nxp-pn5xx; VERSION=@VER@
+case "$1" in
+  remove|upgrade|deconfigure)
+    modprobe -r pn5xx_i2c 2>/dev/null || true
+    if dkms status -m $NAME -v $VERSION 2>/dev/null | grep -q "$NAME"; then dkms remove -m $NAME -v $VERSION --all || true; fi
+    ;;
+esac
+exit 0

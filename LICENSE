@@ -1,0 +1,5 @@
+This repository's own packaging/glue (build.sh, packaging/, .github/, docs) is
+licensed under the GNU General Public License v2.0.
+
+Vendored upstream components under src/ retain their original licenses; see each
+src/<component>/LICENSE* and NOTICE.md.

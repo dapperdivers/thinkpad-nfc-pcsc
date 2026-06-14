@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  # Build both .debs from the vendored sources (proves the packaging pipeline).
+  build-debs:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - name: Install toolchain (git needed before checkout in a bare container)
+        run: |
+          apt-get update
+          apt-get install -y git build-essential autoconf automake libtool \
+                             pkg-config cmake libpcsclite-dev fakeroot
+      - uses: actions/checkout@v4
+      - name: Build packages
+        run: ./build.sh
+      - name: Lint the .debs
+        run: |
+          for d in dist/*.deb; do echo "== $d =="; dpkg-deb -I "$d"; dpkg-deb -c "$d"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: debs
+          path: dist/*.deb
+
+  # Compile the kernel module against several distro kernels. Debian "sid"
+  # tracks the newest upstream kernel, so this is the early-warning that the
+  # out-of-tree driver still builds on kernel 7+ (and whatever comes next).
+  kernel-matrix:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - debian:bookworm   # stable  (~6.1)
+          - debian:trixie     # testing (~6.12+)
+          - debian:sid        # unstable (newest kernel - the canary)
+          - ubuntu:24.04      # HWE-ish
+    container: ${{ matrix.image }}
+    steps:
+      - name: Install kernel headers + compiler
+        run: |
+          apt-get update
+          apt-get install -y git build-essential
+          apt-get install -y linux-headers-amd64 || apt-get install -y linux-headers-generic || true
+      - uses: actions/checkout@v4
+      - name: Build pn5xx_i2c.ko against installed headers
+        run: |
+          set -e
+          KDIR=$(ls -d /usr/src/linux-headers-*-amd64 /usr/src/linux-headers-*-generic 2>/dev/null | grep -v common | head -1)
+          if [ -z "$KDIR" ]; then echo "::error::no kernel headers available in ${{ matrix.image }}"; exit 1; fi
+          echo "Building against $(basename "$KDIR")"
+          mkdir -p /tmp/kb
+          cp src/nxp-pn5xx/pn5xx_i2c.c src/nxp-pn5xx/pn5xx_i2c.h /tmp/kb/
+          echo 'obj-m := pn5xx_i2c.o' > /tmp/kb/Makefile
+          make -C "$KDIR" M=/tmp/kb modules
+          ls -l /tmp/kb/pn5xx_i2c.ko
+          echo "OK: module builds on $(basename "$KDIR")"

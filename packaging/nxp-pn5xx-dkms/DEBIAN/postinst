@@ -1,0 +1,24 @@
+#!/bin/sh
+set -e
+NAME=nxp-pn5xx
+VERSION=@VER@
+BLACKLIST=/etc/modprobe.d/nxp-pn5xx-blacklist.conf
+TEMPLATE=/usr/share/nxp-pn5xx/blacklist-mainline.conf
+acpi_present() { [ -e /sys/bus/acpi/devices/NXP1001:00 ] || ls -d /sys/bus/acpi/devices/NXP1001* >/dev/null 2>&1; }
+case "$1" in
+  configure)
+    if [ "$(dkms status -m $NAME -v $VERSION 2>/dev/null)" = "" ]; then dkms add -m $NAME -v $VERSION || true; fi
+    dkms build -m $NAME -v $VERSION || { echo "nxp-pn5xx-dkms: build failed (see /var/lib/dkms/$NAME/$VERSION/build/make.log)" >&2; exit 0; }
+    dkms install -m $NAME -v $VERSION --force || true
+    if acpi_present; then
+      echo "nxp-pn5xx-dkms: NXP1001 detected - activating (blacklisting mainline NFC)."
+      install -m0644 "$TEMPLATE" "$BLACKLIST"
+      update-initramfs -u -k all >/dev/null 2>&1 || true
+      modprobe -r nxp_nci_i2c nxp_nci nci 2>/dev/null || true
+      modprobe pn5xx_i2c 2>/dev/null || true
+    else
+      echo "nxp-pn5xx-dkms: no NXP1001 controller found - module built but NOT activated."
+    fi
+    ;;
+esac
+exit 0

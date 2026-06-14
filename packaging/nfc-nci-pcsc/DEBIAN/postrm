@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+case "$1" in
+  remove|purge)
+    ldconfig 2>/dev/null || true
+    if [ -d /run/systemd/system ]; then systemctl daemon-reload || true; systemctl restart pcscd.service 2>/dev/null || true; fi
+    ;;
+esac
+exit 0

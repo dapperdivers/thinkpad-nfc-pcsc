@@ -1,0 +1,19 @@
+Package: nfc-nci-pcsc
+Version: @VER@-1
+Architecture: amd64
+Maintainer: dapperdivers <derek.mackley@hotmail.com>
+Depends: pcscd, libc6
+Recommends: nxp-pn5xx-dkms, opensc
+Section: utils
+Priority: optional
+Homepage: https://github.com/dapperdivers/thinkpad-nfc-pcsc
+Description: NXP NCI NFC controller as a PC/SC contactless smartcard reader
+ Userspace stack (libnfc-nci library + ifdnfc-nci IFD handler) that exposes an
+ embedded NXP NCI NFC controller - e.g. the NXP1001 / NPC300 module found in
+ many ThinkPads - to PC/SC (pcscd), enabling contactless smartcard APDU access
+ for opensc, PAM and GPG.
+ .
+ Installs a pcscd reader definition, a SystemCallFilter drop-in (the chip HAL
+ needs sched_setscheduler, which pcscd's default seccomp policy strips), and a
+ resume hook that re-initializes the reader after suspend. Requires the
+ nxp-pn5xx-dkms package for the kernel driver that creates /dev/pn544.

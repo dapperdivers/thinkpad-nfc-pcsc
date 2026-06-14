@@ -1,0 +1,14 @@
+#!/bin/sh
+set -e
+case "$1" in
+  configure)
+    ldconfig
+    if [ -d /run/systemd/system ]; then
+      systemctl daemon-reload || true
+      systemctl enable nfc-pcsc-resume.service >/dev/null 2>&1 || true
+      systemctl restart pcscd.service 2>/dev/null || true
+    fi
+    [ -e /dev/pn544 ] || { echo "nfc-nci-pcsc: /dev/pn544 not present - install nxp-pn5xx-dkms to activate the reader." >&2; }
+    ;;
+esac
+exit 0

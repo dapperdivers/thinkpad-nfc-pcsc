@@ -1,0 +1,5 @@
+/etc/libnfc-nci.conf
+/etc/libnfc-nxp-init.conf
+/etc/libnfc-nxp-pn547.conf
+/etc/libnfc-nxp-pn548.conf
+/etc/reader.conf.d/ifdnfc-nci

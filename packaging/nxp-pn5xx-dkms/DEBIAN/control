@@ -1,0 +1,19 @@
+Package: nxp-pn5xx-dkms
+Version: @VER@-1
+Architecture: all
+Maintainer: dapperdivers <derek.mackley@hotmail.com>
+Depends: dkms (>= 2.1.0.0)
+Recommends: nfc-nci-pcsc, linux-headers-amd64
+Section: kernel
+Priority: optional
+Homepage: https://github.com/dapperdivers/thinkpad-nfc-pcsc
+Description: NXP PN5xx (NCI) NFC kernel driver with ACPI support (DKMS)
+ Out-of-tree kernel driver for NXP PN54x / NPC300 NFC controllers exposed via
+ ACPI (id NXP1001), as found in many ThinkPads. Creates the /dev/pn544 char
+ device that the libnfc-nci userspace stack drives. Built and reinstalled
+ automatically for each kernel via DKMS.
+ .
+ On a machine where the NXP1001 controller is present, the postinst blacklists
+ the mainline nfc/nci/nxp-nci modules (which cannot feed PC/SC) so this driver
+ can claim the device. On machines without NXP1001 the driver is built but the
+ blacklist is NOT applied, leaving existing NFC untouched.

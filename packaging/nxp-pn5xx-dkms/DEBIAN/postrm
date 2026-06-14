@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+BLACKLIST=/etc/modprobe.d/nxp-pn5xx-blacklist.conf
+case "$1" in
+  remove|purge)
+    if [ -e "$BLACKLIST" ]; then rm -f "$BLACKLIST"; update-initramfs -u -k all >/dev/null 2>&1 || true; fi
+    modprobe nxp_nci_i2c 2>/dev/null || true
+    ;;
+esac
+exit 0

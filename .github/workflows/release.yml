@@ -1,0 +1,40 @@
+name: Release
+
+on:
+  push:
+    tags: [ "v*" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - name: Install toolchain
+        run: |
+          apt-get update
+          apt-get install -y git build-essential autoconf automake libtool \
+                             pkg-config cmake libpcsclite-dev fakeroot
+      - uses: actions/checkout@v4
+      - name: Build packages
+        run: ./build.sh
+      - name: Publish release with .debs
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.deb
+          generate_release_notes: true
+          body: |
+            ## thinkpad-nfc-pcsc ${{ github.ref_name }}
+
+            Contactless smartcard (PC/SC) support for the embedded NXP NCI NFC
+            controller (NXP1001 / NPC300) found in many ThinkPads.
+
+            **Install** (on the target ThinkPad):
+            ```
+            sudo apt install ./nxp-pn5xx-dkms_*_all.deb ./nfc-nci-pcsc_*_amd64.deb
+            ```
+            The DKMS package self-deactivates on machines without an NXP1001
+            controller, so it is safe to install on any ThinkPad.
